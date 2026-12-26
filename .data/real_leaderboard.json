@@ -1,0 +1,32 @@
+{
+  "players": {
+    "google:5P6ji2loGkeymbvOgzi0GIQXNbE2": {
+      "playerId": "google:5P6ji2loGkeymbvOgzi0GIQXNbE2",
+      "displayName": "Arish Khan",
+      "avatarData": "https://lh3.googleusercontent.com/a-/ALV-UjWFdgVPUyZp1BDqC5ZbJ9s-ESp6EW9-oqg7VLn2QTOEYLMFIn62w9Ww35d5WR2Xo1EG5jeQUdkJbOWB55P9-nuVgYgLbtIasIZYBzP-0vddazXLnn6o5NoZuohYm8zIiXX8li7dpcVOQf-yaFdEU2oFM47_tw5Np6TSXnpXteZosEvnMIV_uqS2v1Q_9HXP6e-92yXgA2E-01dJ5__7jBFU9wfDAncjNPlvpgDrrNxGOWT84R3-iAudK9x8HfdH4txRD9ZA35EV9CG3RfOPzMqBwHEstHakGGqZgN-lupVQu7-XF2jVQjxqfz3rKAO0hkBwLHAuLFSz8_cGY3_l85DMvyOKfRsUMfvX9a2_9lGLzcZsqgYP1OCZWRRab1hm5iuCYA8noigbbCaJM58K1k8nOZ4m5eGK5kZLT7Gm_6Kz0Pri-I-dZvlgqwCv6vmM68nnSpSZYEV",
+      "equippedFrame": "frame_bronze",
+      "wins": 1,
+      "gamesPlayed": 1,
+      "goatsCaptured": 4,
+      "coins": 2000,
+      "level": 1,
+      "eloRating": 1014,
+      "isEliteUnlocked": false,
+      "updatedAt": 1798170736507
+    },
+    "rp_my2gjjmy_5aq02qp": {
+      "playerId": "rp_my2gjjmy_5aq02qp",
+      "displayName": "ArishTest",
+      "avatarData": "avatar_goku_saiyan",
+      "equippedFrame": "frame_bronze",
+      "wins": 0,
+      "gamesPlayed": 0,
+      "goatsCaptured": 0,
+      "coins": 0,
+      "level": 1,
+      "eloRating": 1000,
+      "isEliteUnlocked": false,
+      "updatedAt": 1798170936414
+    }
+  }
+}

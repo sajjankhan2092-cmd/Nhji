@@ -1,0 +1,148 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "User profile with complete game progress, cosmetics, Royal Pass, ELO, streaks, campaign, and inventory",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128 },
+        "displayName": { "type": "string", "maxLength": 50 },
+        "photoURL": { "type": "string", "maxLength": 1024 },
+        "coins": { "type": "number" },
+        "level": { "type": "number" },
+        "xp": { "type": "number" },
+        "wins": { "type": "number" },
+        "losses": { "type": "number" },
+        "gamesPlayed": { "type": "number" },
+        "tigersTrapped": { "type": "number" },
+        "goatsCaptured": { "type": "number" },
+        "eloRating": { "type": "number" },
+        "loginStreak": { "type": "number" },
+        "lastStreakDate": { "type": "string", "maxLength": 20 },
+        "campaignLevel": { "type": "number" },
+        "solvedPuzzles": { "type": "array", "description": "Solved tactical puzzle IDs (max 60)" },
+        "tournamentsWon": { "type": "number" },
+        "tutorialCompleted": { "type": "boolean" },
+        "activeTheme": { "type": "string", "maxLength": 64 },
+        "activeSkin": { "type": "string", "maxLength": 64 },
+        "inventory": { "type": "array", "description": "Unlocked board, tiger, sheep, and cosmetic IDs (max 100)" },
+        "equipped": { "type": "object", "description": "Equipped board, tiger, sheep, and effect cosmetic IDs" },
+        "favoriteSkins": { "type": "array", "description": "Favorited cosmetic IDs (max 50)" },
+        "claimedFreeLevels": { "type": "array", "description": "Claimed Royal Pass free tier levels (max 60)" },
+        "claimedEliteLevels": { "type": "array", "description": "Claimed Royal Pass elite tier levels (max 60)" },
+        "isElitePassUnlocked": { "type": "boolean" },
+        "unlockedAvatars": { "type": "array", "description": "Unlocked avatar IDs (max 50)" },
+        "unlockedFrames": { "type": "array", "description": "Unlocked frame IDs (max 50)" },
+        "equippedFrame": { "type": "string", "maxLength": 64 },
+        "equippedTitle": { "type": "string", "maxLength": 64 },
+        "equippedBg": { "type": "string", "maxLength": 64 },
+        "friendCode": { "type": "string", "maxLength": 20 },
+        "nameLocked": { "type": "boolean" },
+        "usernameKey": { "type": "string", "maxLength": 128 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "displayName", "coins", "level"]
+    },
+    "LeaderboardEntry": {
+      "title": "LeaderboardEntry",
+      "description": "Public leaderboard document for real player rankings without PII",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "maxLength": 128 },
+        "displayName": { "type": "string", "maxLength": 50 },
+        "photoURL": { "type": "string", "maxLength": 1024 },
+        "coins": { "type": "number" },
+        "level": { "type": "number" },
+        "wins": { "type": "number" },
+        "eloRating": { "type": "number" },
+        "friendCode": { "type": "string", "maxLength": 20 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "displayName", "coins", "level", "wins"]
+    },
+    "MatchRecord": {
+      "title": "MatchRecord",
+      "description": "Archived match results for player history",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "maxLength": 128 },
+        "opponentName": { "type": "string", "maxLength": 50 },
+        "playerRole": { "type": "string", "enum": ["TIGER", "GOAT"] },
+        "winner": { "type": "string", "enum": ["TIGER", "GOAT", "DRAW"] },
+        "movesCount": { "type": "number" },
+        "capturedGoats": { "type": "number" },
+        "gameMode": { "type": "string", "maxLength": 50 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "opponentName", "playerRole", "winner", "createdAt"]
+    },
+    "Friend": {
+      "title": "Friend",
+      "description": "Saved friend entry in a player's personal Friends List",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "maxLength": 128 },
+        "friendUid": { "type": "string", "maxLength": 128 },
+        "friendCode": { "type": "string", "maxLength": 20 },
+        "displayName": { "type": "string", "maxLength": 50 },
+        "photoURL": { "type": "string", "maxLength": 1024 },
+        "eloRating": { "type": "number" },
+        "addedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "friendUid", "displayName", "addedAt"]
+    },
+    "FriendCodeEntry": {
+      "title": "FriendCodeEntry",
+      "description": "Non-PII lookup record mapping a player's Friend Code to their public profile summary",
+      "type": "object",
+      "properties": {
+        "code": { "type": "string", "maxLength": 20 },
+        "userId": { "type": "string", "maxLength": 128 },
+        "displayName": { "type": "string", "maxLength": 50 },
+        "photoURL": { "type": "string", "maxLength": 1024 },
+        "eloRating": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["code", "userId", "displayName", "updatedAt"]
+    },
+    "UsernameReservation": {
+      "title": "UsernameReservation",
+      "description": "Global O(1) uniqueness reservation locking a normalized player display name to a single Firebase UID",
+      "type": "object",
+      "properties": {
+        "nameKey": { "type": "string", "maxLength": 128 },
+        "normalizedName": { "type": "string", "maxLength": 40 },
+        "displayName": { "type": "string", "maxLength": 36 },
+        "userId": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["nameKey", "normalizedName", "displayName", "userId", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": "User",
+      "description": "User profile, cosmetics, ELO, campaign, puzzles, Royal Pass, and persistent state accessible only by the account owner"
+    },
+    "/leaderboard/{userId}": {
+      "schema": "LeaderboardEntry",
+      "description": "Public ranking score for global rankings"
+    },
+    "/users/{userId}/matches/{matchId}": {
+      "schema": "MatchRecord",
+      "description": "Match history records for a user"
+    },
+    "/users/{userId}/friends/{friendId}": {
+      "schema": "Friend",
+      "description": "Owner-private saved friends list for live presence and 1-tap challenge invites"
+    },
+    "/friendCodes/{code}": {
+      "schema": "FriendCodeEntry",
+      "description": "O(1) non-PII friend code directory (get-only, list disabled)"
+    },
+    "/usernames/{nameKey}": {
+      "schema": "UsernameReservation",
+      "description": "Globally unique permanently locked player username registry (get-only for signed-in checks, create-once, immutable)"
+    }
+  }
+}

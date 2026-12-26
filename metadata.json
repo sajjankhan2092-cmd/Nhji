@@ -1,0 +1,8 @@
+{
+  "name": "Kaali Nagar",
+  "description": "An open-world 3D survival gangster game set in a golden-dusk coastal city with drivable vehicles, rival gangs, heat levels, survival needs, and turf contracts.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

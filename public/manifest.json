@@ -1,0 +1,23 @@
+{
+  "short_name": "Bagh Bakri",
+  "name": "Bagh Bakri - Tigers & Sheep",
+  "description": "An interactive Tigers & Sheep traditional board game with AI bot, P2P online multiplayer, coin economy, store items, daily missions, and sounds.",
+  "icons": [
+    {
+      "src": "https://cdn-icons-png.flaticon.com/512/3076/3076134.png",
+      "type": "image/png",
+      "sizes": "512x512",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "https://cdn-icons-png.flaticon.com/512/3076/3076134.png",
+      "type": "image/png",
+      "sizes": "192x192"
+    }
+  ],
+  "start_url": "/",
+  "background_color": "#121212",
+  "theme_color": "#eab308",
+  "display": "standalone",
+  "orientation": "portrait"
+}

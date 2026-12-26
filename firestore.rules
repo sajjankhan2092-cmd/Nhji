@@ -1,0 +1,280 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Core primitive helpers
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isVerifiedOwner(userId) {
+      return isOwner(userId) && request.auth.token.email_verified == true;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() > 0 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidStringList(val, maxLen) {
+      return val is list && val.size() <= maxLen && (val.size() == 0 || val[0] is string);
+    }
+
+    function isValidNumberList(val, maxLen) {
+      return val is list && val.size() <= maxLen && (val.size() == 0 || val[0] is number);
+    }
+
+    function isValidEquipped(eq) {
+      return eq is map &&
+             eq.keys().hasOnly([
+               'board', 'tiger', 'sheep', 'move_effect', 'capture_effect',
+               'victory_effect', 'profile_frame', 'profile_bg', 'title',
+               'emote', 'chat_theme', 'timer_skin', 'sound_pack'
+             ]) &&
+             (!('board' in eq) || (eq.board is string && eq.board.size() <= 64)) &&
+             (!('tiger' in eq) || (eq.tiger is string && eq.tiger.size() <= 64)) &&
+             (!('sheep' in eq) || (eq.sheep is string && eq.sheep.size() <= 64)) &&
+             (!('move_effect' in eq) || (eq.move_effect is string && eq.move_effect.size() <= 64)) &&
+             (!('capture_effect' in eq) || (eq.capture_effect is string && eq.capture_effect.size() <= 64)) &&
+             (!('victory_effect' in eq) || (eq.victory_effect is string && eq.victory_effect.size() <= 64)) &&
+             (!('profile_frame' in eq) || (eq.profile_frame is string && eq.profile_frame.size() <= 64)) &&
+             (!('profile_bg' in eq) || (eq.profile_bg is string && eq.profile_bg.size() <= 64)) &&
+             (!('title' in eq) || (eq.title is string && eq.title.size() <= 64)) &&
+             (!('emote' in eq) || (eq.emote is string && eq.emote.size() <= 64)) &&
+             (!('chat_theme' in eq) || (eq.chat_theme is string && eq.chat_theme.size() <= 64)) &&
+             (!('timer_skin' in eq) || (eq.timer_skin is string && eq.timer_skin.size() <= 64)) &&
+             (!('sound_pack' in eq) || (eq.sound_pack is string && eq.sound_pack.size() <= 64));
+    }
+
+    // Validation blueprint for User profile
+    function isValidUser(data) {
+      return data.keys().hasAll(['uid', 'displayName', 'coins', 'level']) &&
+             data.keys().hasOnly([
+               'uid', 'displayName', 'photoURL', 'coins', 'level', 'xp',
+               'wins', 'losses', 'gamesPlayed', 'tigersTrapped', 'goatsCaptured',
+               'eloRating', 'loginStreak', 'lastStreakDate', 'campaignLevel',
+               'solvedPuzzles', 'tournamentsWon', 'tutorialCompleted',
+               'activeTheme', 'activeSkin', 'inventory', 'equipped', 'favoriteSkins',
+               'claimedFreeLevels', 'claimedEliteLevels', 'isElitePassUnlocked',
+               'unlockedAvatars', 'unlockedFrames', 'equippedFrame', 'equippedTitle',
+               'equippedBg', 'friendCode', 'nameLocked', 'usernameKey', 'updatedAt'
+             ]) &&
+             data.uid is string && data.uid.size() > 0 && data.uid.size() <= 128 && data.uid == request.auth.uid &&
+             data.displayName is string && data.displayName.size() > 0 && data.displayName.size() <= 50 &&
+             data.coins is number && data.coins >= 0 &&
+             data.level is number && data.level >= 1 && data.level <= 100 &&
+             (!('photoURL' in data) || (data.photoURL is string && data.photoURL.size() <= 1024)) &&
+             (!('xp' in data) || (data.xp is number && data.xp >= 0)) &&
+             (!('wins' in data) || (data.wins is number && data.wins >= 0)) &&
+             (!('losses' in data) || (data.losses is number && data.losses >= 0)) &&
+             (!('gamesPlayed' in data) || (data.gamesPlayed is number && data.gamesPlayed >= 0)) &&
+             (!('tigersTrapped' in data) || (data.tigersTrapped is number && data.tigersTrapped >= 0)) &&
+             (!('goatsCaptured' in data) || (data.goatsCaptured is number && data.goatsCaptured >= 0)) &&
+             (!('eloRating' in data) || (data.eloRating is number && data.eloRating >= 100 && data.eloRating <= 5000)) &&
+             (!('loginStreak' in data) || (data.loginStreak is number && data.loginStreak >= 0 && data.loginStreak <= 365)) &&
+             (!('lastStreakDate' in data) || (data.lastStreakDate is string && data.lastStreakDate.size() <= 20)) &&
+             (!('campaignLevel' in data) || (data.campaignLevel is number && data.campaignLevel >= 0 && data.campaignLevel <= 50)) &&
+             (!('solvedPuzzles' in data) || isValidStringList(data.solvedPuzzles, 60)) &&
+             (!('tournamentsWon' in data) || (data.tournamentsWon is number && data.tournamentsWon >= 0)) &&
+             (!('tutorialCompleted' in data) || data.tutorialCompleted is bool) &&
+             (!('activeTheme' in data) || (data.activeTheme is string && data.activeTheme.size() <= 64)) &&
+             (!('activeSkin' in data) || (data.activeSkin is string && data.activeSkin.size() <= 64)) &&
+             (!('inventory' in data) || isValidStringList(data.inventory, 100)) &&
+             (!('equipped' in data) || isValidEquipped(data.equipped)) &&
+             (!('favoriteSkins' in data) || isValidStringList(data.favoriteSkins, 50)) &&
+             (!('claimedFreeLevels' in data) || isValidNumberList(data.claimedFreeLevels, 60)) &&
+             (!('claimedEliteLevels' in data) || isValidNumberList(data.claimedEliteLevels, 60)) &&
+             (!('isElitePassUnlocked' in data) || data.isElitePassUnlocked is bool) &&
+             (!('unlockedAvatars' in data) || isValidStringList(data.unlockedAvatars, 50)) &&
+             (!('unlockedFrames' in data) || isValidStringList(data.unlockedFrames, 50)) &&
+             (!('equippedFrame' in data) || (data.equippedFrame is string && data.equippedFrame.size() <= 64)) &&
+             (!('equippedTitle' in data) || (data.equippedTitle is string && data.equippedTitle.size() <= 64)) &&
+             (!('equippedBg' in data) || (data.equippedBg is string && data.equippedBg.size() <= 64)) &&
+             (!('friendCode' in data) || (data.friendCode is string && data.friendCode.size() <= 20)) &&
+             (!('nameLocked' in data) || data.nameLocked is bool) &&
+             (!('usernameKey' in data) || (data.usernameKey is string && data.usernameKey.size() <= 128)) &&
+             (!('updatedAt' in data) || data.updatedAt == request.time || data.updatedAt is timestamp);
+    }
+
+    // Validation blueprint for Leaderboard Entry
+    function isValidLeaderboard(data) {
+      return data.keys().hasAll(['userId', 'displayName', 'coins', 'level', 'wins']) &&
+             data.keys().hasOnly(['userId', 'displayName', 'photoURL', 'coins', 'level', 'wins', 'eloRating', 'friendCode', 'updatedAt']) &&
+             data.userId is string && data.userId.size() > 0 && data.userId.size() <= 128 && data.userId == request.auth.uid &&
+             data.displayName is string && data.displayName.size() > 0 && data.displayName.size() <= 50 &&
+             data.coins is number && data.coins >= 0 &&
+             data.level is number && data.level >= 1 && data.level <= 100 &&
+             data.wins is number && data.wins >= 0 &&
+             (!('eloRating' in data) || (data.eloRating is number && data.eloRating >= 100 && data.eloRating <= 5000)) &&
+             (!('photoURL' in data) || (data.photoURL is string && data.photoURL.size() <= 1024)) &&
+             (!('friendCode' in data) || (data.friendCode is string && data.friendCode.size() <= 20)) &&
+             (!('updatedAt' in data) || data.updatedAt == request.time);
+    }
+
+    // Validation blueprint for Match Record
+    function isValidMatch(data) {
+      return data.keys().hasAll(['userId', 'opponentName', 'playerRole', 'winner', 'createdAt']) &&
+             data.keys().hasOnly(['userId', 'opponentName', 'playerRole', 'winner', 'movesCount', 'capturedGoats', 'gameMode', 'createdAt']) &&
+             data.userId is string && data.userId.size() > 0 && data.userId.size() <= 128 && data.userId == request.auth.uid &&
+             data.opponentName is string && data.opponentName.size() > 0 && data.opponentName.size() <= 50 &&
+             data.playerRole in ['TIGER', 'GOAT'] &&
+             data.winner in ['TIGER', 'GOAT', 'DRAW'] &&
+             (!('movesCount' in data) || (data.movesCount is number && data.movesCount >= 0)) &&
+             (!('capturedGoats' in data) || (data.capturedGoats is number && data.capturedGoats >= 0 && data.capturedGoats <= 20)) &&
+             (!('gameMode' in data) || (data.gameMode is string && data.gameMode.size() <= 50)) &&
+             data.createdAt == request.time;
+    }
+
+    // Validation blueprint for Friend entry
+    function isValidFriend(data) {
+      return data.keys().hasAll(['userId', 'friendUid', 'displayName', 'addedAt']) &&
+             data.keys().hasOnly(['userId', 'friendUid', 'friendCode', 'displayName', 'photoURL', 'eloRating', 'addedAt']) &&
+             data.userId is string && data.userId == request.auth.uid &&
+             data.friendUid is string && data.friendUid.size() > 0 && data.friendUid.size() <= 128 && data.friendUid != request.auth.uid &&
+             data.displayName is string && data.displayName.size() > 0 && data.displayName.size() <= 50 &&
+             (!('friendCode' in data) || (data.friendCode is string && data.friendCode.size() <= 20)) &&
+             (!('photoURL' in data) || (data.photoURL is string && data.photoURL.size() <= 1024)) &&
+             (!('eloRating' in data) || (data.eloRating is number && data.eloRating >= 100 && data.eloRating <= 5000)) &&
+             data.addedAt == request.time;
+    }
+
+    // Validation blueprint for Friend Code Directory entry
+    function isValidFriendCode(data, code) {
+      return data.keys().hasAll(['code', 'userId', 'displayName', 'updatedAt']) &&
+             data.keys().hasOnly(['code', 'userId', 'displayName', 'photoURL', 'eloRating', 'updatedAt']) &&
+             data.code is string && data.code == code && data.code.size() >= 4 && data.code.size() <= 20 &&
+             data.userId is string && data.userId == request.auth.uid &&
+             data.displayName is string && data.displayName.size() > 0 && data.displayName.size() <= 50 &&
+             (!('photoURL' in data) || (data.photoURL is string && data.photoURL.size() <= 1024)) &&
+             (!('eloRating' in data) || (data.eloRating is number && data.eloRating >= 100 && data.eloRating <= 5000)) &&
+             data.updatedAt == request.time;
+    }
+
+    // Validation blueprint for Global Unique Username Reservation
+    function isValidUsername(data, nameKey) {
+      return data.keys().hasAll(['nameKey', 'normalizedName', 'displayName', 'userId', 'createdAt']) &&
+             data.keys().hasOnly(['nameKey', 'normalizedName', 'displayName', 'userId', 'createdAt']) &&
+             data.nameKey is string && data.nameKey == nameKey && data.nameKey.size() >= 6 && data.nameKey.size() <= 128 &&
+             data.normalizedName is string && data.normalizedName.size() >= 3 && data.normalizedName.size() <= 40 &&
+             data.displayName is string && data.displayName.size() >= 3 && data.displayName.size() <= 36 &&
+             data.userId is string && data.userId == request.auth.uid &&
+             data.createdAt == request.time;
+    }
+
+    // Connection testing doc
+    match /test/connection {
+      allow get: if true;
+      allow list, write: if false;
+    }
+
+    // Users Collection (PII/Private user progress strictly restricted to owner; owner may delete per Play Store policy)
+    match /users/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow list: if false;
+      allow create: if isVerifiedOwner(userId) && isValidId(userId) && isValidUser(incoming()) && incoming().updatedAt == request.time;
+      allow update: if isVerifiedOwner(userId) && isValidId(userId) && isValidUser(incoming()) &&
+                       (!('uid' in existing()) || incoming().uid == existing().uid) &&
+                       (!('nameLocked' in existing()) || existing().nameLocked != true || (
+                         incoming().displayName == existing().displayName &&
+                         incoming().nameLocked == true &&
+                         (!('usernameKey' in existing()) || ('usernameKey' in incoming() && incoming().usernameKey == existing().usernameKey))
+                       ));
+      allow delete: if isVerifiedOwner(userId) && isValidId(userId);
+
+      // User match history subcollection (Master Gate checks parent user doc)
+      match /matches/{matchId} {
+        allow get: if isOwner(userId) && isValidId(userId) && isValidId(matchId);
+        allow list: if isOwner(userId) && resource.data.userId == request.auth.uid;
+        allow create: if isVerifiedOwner(userId) && isValidId(userId) && isValidId(matchId) &&
+                         isValidMatch(incoming()) &&
+                         exists(/databases/$(database)/documents/users/$(userId));
+        allow update: if false;
+        allow delete: if isVerifiedOwner(userId) && isValidId(userId) && isValidId(matchId);
+      }
+
+      // User saved friends subcollection (Master Gate checks parent user doc)
+      match /friends/{friendId} {
+        allow get: if isOwner(userId) && isValidId(userId) && isValidId(friendId);
+        allow list: if isOwner(userId) && resource.data.userId == request.auth.uid;
+        allow create: if isVerifiedOwner(userId) && isValidId(userId) && isValidId(friendId) &&
+                         friendId == incoming().friendUid &&
+                         isValidFriend(incoming()) &&
+                         exists(/databases/$(database)/documents/users/$(userId));
+        allow update: if isVerifiedOwner(userId) && isValidId(userId) && isValidId(friendId) &&
+                         friendId == incoming().friendUid &&
+                         incoming().userId == existing().userId &&
+                         incoming().friendUid == existing().friendUid &&
+                         isValidFriend(incoming()) &&
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'displayName', 'photoURL', 'eloRating', 'friendCode', 'addedAt'
+                         ]);
+        allow delete: if isVerifiedOwner(userId) && isValidId(userId) && isValidId(friendId);
+      }
+    }
+
+    // Public Leaderboard Collection (non-PII rankings)
+    match /leaderboard/{userId} {
+      allow get: if isValidId(userId);
+      allow list: if resource.data.wins >= 0;
+      allow create: if isVerifiedOwner(userId) && isValidId(userId) && isValidLeaderboard(incoming()) && incoming().updatedAt == request.time;
+      allow update: if isVerifiedOwner(userId) && isValidId(userId) && isValidLeaderboard(incoming()) &&
+                       (!('userId' in existing()) || incoming().userId == existing().userId) &&
+                       incoming().updatedAt == request.time &&
+                       incoming().diff(existing()).addedKeys().hasOnly([
+                         'userId', 'displayName', 'photoURL', 'coins', 'level', 'wins', 'eloRating', 'friendCode', 'updatedAt'
+                       ]) &&
+                       incoming().diff(existing()).changedKeys().hasOnly([
+                         'displayName', 'photoURL', 'coins', 'level', 'wins', 'eloRating', 'friendCode', 'updatedAt'
+                       ]);
+      allow delete: if isVerifiedOwner(userId) && isValidId(userId);
+    }
+
+    // O(1) Non-PII Friend Code Lookup Directory (get-only; list disabled to prevent scraping)
+    match /friendCodes/{code} {
+      allow get: if isValidId(code);
+      allow list: if false;
+      allow create: if isSignedIn() && request.auth.token.email_verified == true &&
+                       isValidId(code) &&
+                       incoming().userId == request.auth.uid &&
+                       isValidFriendCode(incoming(), code);
+      allow update: if isVerifiedOwner(existing().userId) &&
+                       isValidId(code) &&
+                       incoming().userId == existing().userId &&
+                       incoming().code == existing().code &&
+                       isValidFriendCode(incoming(), code) &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'displayName', 'photoURL', 'eloRating', 'updatedAt'
+                       ]);
+      allow delete: if isVerifiedOwner(existing().userId) && isValidId(code);
+    }
+
+    // Globally Unique Permanently Locked Username Registry (get-only for signed-in checks, create-once, immutable)
+    match /usernames/{nameKey} {
+      allow get: if isSignedIn() && isValidId(nameKey);
+      allow list: if false;
+      allow create: if isSignedIn() && request.auth.token.email_verified == true &&
+                       isValidId(nameKey) &&
+                       incoming().userId == request.auth.uid &&
+                       isValidUsername(incoming(), nameKey) &&
+                       !exists(/databases/$(database)/documents/usernames/$(nameKey));
+      allow update: if false;
+      allow delete: if isVerifiedOwner(existing().userId) && isValidId(nameKey);
+    }
+  }
+}
